@@ -38,3 +38,40 @@ second
 ![[./Target Note]]
 </details>
 ````
+
+## Vertical spacing
+
+Copy this example into a note. Open the fold in Live Preview with the cursor
+outside the block, then compare it with the opened fold in Reading View. Check
+the gaps around headings, between the contact and course lines, and between the
+timestamps. At the same pane width, the spacing should match. The explicit
+line break and the blank line inside the code block should remain visible.
+
+````markdown
+Text before the fold
+
+<details>
+<summary>Details</summary>
+
+## Beschreibung
+Hör auf, Code zu mergen.
+## Meine Links
+📩 Kontakt: kontakt@example.com
+🎓 Programmieren & KI lernen: https://example.com (20% Rabatt)
+## Kapitel
+00:00 — Einführung
+01:05 — Gedächtnisschicht für jeden Ordner
+12:44 — Zusammenfassung
+
+Absatz mit einem expliziten Zeilenumbruch.<br>
+Nächste Zeile.
+
+```text
+erste  Zeile
+
+zweite Zeile
+```
+</details>
+
+Text after the fold
+````
