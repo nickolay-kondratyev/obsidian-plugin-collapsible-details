@@ -1,7 +1,7 @@
 {
   "name": "details-markdown",
   "version": "0.1.1",
-  "description": "Obsidian plugin: render Markdown inside native HTML details blocks in Reading view.",
+  "description": "Obsidian plugin: render Markdown inside HTML details blocks in Reading view and desktop Live Preview.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",

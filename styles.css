@@ -3,3 +3,8 @@
 .details-markdown-hidden-fragment {
   display: none;
 }
+
+.details-markdown-live-preview > button {
+  float: inline-end;
+  margin-inline-start: var(--size-4-2);
+}

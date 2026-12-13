@@ -7,9 +7,19 @@ headings, lists, tables, internal links, and embeds inside a `<details>` fold sh
 as literal text. This plugin fixes that: the body renders as real Markdown, visually
 identical to the same content written outside the block.
 
-> **Scope:** Rendering happens in **Reading view**. Live Preview (the editor) is not
-> yet supported — there, the block shows Obsidian's native output. Support for Live
-> Preview is planned for a future release.
+Rendering works in **Reading view** and in **Live Preview on desktop**. On mobile,
+the plugin renders blocks in Reading view only. Source mode uses Obsidian's native
+display.
+
+## Using Live Preview
+
+- Click the summary to open or close the fold. The `open` attribute controls its
+  initial state.
+- Click **Edit block** to edit its Markdown. You can also move the cursor into the
+  block with the arrow keys or select across it. The preview returns when the
+  cursor and selection leave the block.
+- Each editor pane remembers its own fold state while you edit in Live Preview.
+  Opening a new pane starts from the `open` attribute again.
 
 ## Supported block shape
 
@@ -47,16 +57,19 @@ Copy `manifest.json`, `main.js`, and `styles.css` into
 `<vault>/.obsidian/plugins/details-markdown/`, then enable the plugin in
 Settings → Community plugins.
 
+Desktop Live Preview was verified on Windows with Obsidian 1.4.16 and 1.15.1.
+
 ## Development
 
 ```bash
 npm install
-npm test        # unit tests (parser)
+npm test
 npm run build   # typecheck + bundle -> main.js
 npm run dev     # watch mode
 ```
 
-Manual acceptance tests: `test-vault-notes/Details Markdown Acceptance.md`.
+Manual acceptance tests: [Reading view and desktop Live Preview](test-vault-notes/Details%20Markdown%20Acceptance.md)
+and [rendering fidelity and embeds](test-vault-notes/Live%20Preview%20Fidelity.md).
 
 ### How it works
 
@@ -75,6 +88,9 @@ fold. The plugin re-assembles blocks from **raw source** (never from rendered DO
   the note, so nothing leaks when the note closes. A registry reconciles edits:
   interior edits re-render the fold body in place; deleting a block boundary
   restores native output.
+- In desktop Live Preview, a CodeMirror extension replaces the block with a
+  widget while the cursor and selection are outside it. The widget renders the
+  body with the current note's path and disposes its embeds when removed.
 
 ## License
 

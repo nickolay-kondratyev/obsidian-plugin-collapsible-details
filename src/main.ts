@@ -4,11 +4,13 @@ import {
   MarkdownRenderChild,
   MarkdownRenderer,
   MarkdownView,
+  Platform,
   Plugin,
   PluginSettingTab,
   Setting,
 } from "obsidian";
 import { DetailsBlockParser } from "./DetailsBlockParser";
+import { createDetailsLivePreview } from "./DetailsLivePreview";
 import { DetailsRange, DetailsRangeScanner } from "./DetailsRangeScanner";
 import { SectionRoleClassifier } from "./SectionRoleClassifier";
 
@@ -52,10 +54,16 @@ interface PathBlocks {
 export default class DetailsMarkdownPlugin extends Plugin {
   settings: DetailsMarkdownSettings = DEFAULT_SETTINGS;
   private readonly blocksByPath = new Map<string, PathBlocks>();
+  private renderGeneration = 0;
+  private readonly livePreviewExtensions: ReturnType<typeof createDetailsLivePreview>[] = [];
 
   async onload(): Promise<void> {
     await this.loadSettings();
     this.addSettingTab(new DetailsMarkdownSettingTab(this.app, this));
+    if (Platform.isDesktopApp) {
+      this.configureLivePreview();
+      this.registerEditorExtension(this.livePreviewExtensions);
+    }
 
     this.registerMarkdownPostProcessor(async (el, ctx) => {
       if (!this.settings.enabled) {
@@ -71,7 +79,7 @@ export default class DetailsMarkdownPlugin extends Plugin {
   }
 
   onunload(): void {
-    this.blocksByPath.clear();
+    this.resetTrackedBlocks();
     // Restore native rendering in already-open views.
     this.rerenderOpenMarkdownViews();
   }
@@ -86,8 +94,33 @@ export default class DetailsMarkdownPlugin extends Plugin {
 
   /** Applies a settings toggle immediately: full re-render restores native or rendered state. */
   onEnabledSettingChanged(): void {
-    this.blocksByPath.clear();
+    this.resetTrackedBlocks();
     this.rerenderOpenMarkdownViews();
+    if (Platform.isDesktopApp) {
+      this.configureLivePreview();
+      this.app.workspace.updateOptions();
+    }
+  }
+
+  private configureLivePreview(): void {
+    if (this.settings.enabled) {
+      if (!this.livePreviewExtensions.length) {
+        this.livePreviewExtensions.push(createDetailsLivePreview(this.app));
+      }
+    } else {
+      this.livePreviewExtensions.length = 0;
+    }
+  }
+
+  private resetTrackedBlocks(): void {
+    this.renderGeneration++;
+    // Obsidian kann die Abschnittselemente beim erneuten Rendern wiederverwenden.
+    for (const blocks of this.blocksByPath.values()) {
+      for (const { el } of blocks.hidden) {
+        el.classList.remove(HIDDEN_FRAGMENT_CLASS);
+      }
+    }
+    this.blocksByPath.clear();
   }
 
   private rerenderOpenMarkdownViews(): void {
@@ -123,8 +156,12 @@ export default class DetailsMarkdownPlugin extends Plugin {
     }
     const lines = sectionInfo.text.split("\n");
     const ranges = DetailsRangeScanner.scan(sectionInfo.text);
+    const generation = this.renderGeneration;
 
     await this.reconcileTrackedBlocks(ctx, ranges, lines);
+    if (generation !== this.renderGeneration) {
+      return;
+    }
 
     const role = SectionRoleClassifier.classify(ranges, sectionInfo.lineStart, sectionInfo.lineEnd);
     if (role.kind === "opening") {
@@ -150,6 +187,7 @@ export default class DetailsMarkdownPlugin extends Plugin {
     if (parsed === null || parsed.bodyMarkdown === "") {
       return;
     }
+    const generation = this.renderGeneration;
 
     // Keep the native <summary> element (and the open attribute) untouched;
     // replace only the (possibly truncated) literal body with a real Markdown render.
@@ -174,6 +212,9 @@ export default class DetailsMarkdownPlugin extends Plugin {
       lifecycleOwner
     );
 
+    if (generation !== this.renderGeneration) {
+      return;
+    }
     this.pathBlocks(ctx.sourcePath).rendered.push({
       sectionEl,
       detailsEl,
@@ -214,8 +255,17 @@ export default class DetailsMarkdownPlugin extends Plugin {
     if (triesLeft <= 0) {
       return;
     }
+    const generation = this.renderGeneration;
     requestAnimationFrame(() => {
       try {
+        // Geplante Durchläufe nach einem Reset dürfen keine Fragmente erneut ausblenden.
+        const blocks = this.blocksByPath.get(ctx.sourcePath);
+        if (
+          generation !== this.renderGeneration ||
+          !blocks?.rendered.some((entry) => entry.sectionEl === sectionEl)
+        ) {
+          return;
+        }
         if (!sectionEl.isConnected) {
           this.scheduleFragmentSweep(sectionEl, ctx, triesLeft - 1);
           return;

@@ -3,8 +3,8 @@
   "name": "Details Markdown",
   "version": "0.1.1",
   "minAppVersion": "1.4.0",
-  "description": "Render Markdown (headings, lists, tables, links, embeds) inside native HTML details blocks in Reading view.",
-  "author": "Nickolay Kondratyev",
+  "description": "Render Markdown inside HTML details blocks in Reading view and desktop Live Preview.",
+  "author": "Nickolay Kondratyev, extended by Tom Schittli",
   "authorUrl": "https://github.com/nickolay-kondratyev",
   "isDesktopOnly": false
 }

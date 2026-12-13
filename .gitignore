@@ -3,3 +3,4 @@ main.js
 .tmp/
 .out/
 .worktree/
+node_modules/

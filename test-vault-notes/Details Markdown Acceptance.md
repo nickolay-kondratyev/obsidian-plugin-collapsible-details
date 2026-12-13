@@ -1,7 +1,7 @@
 # Details Markdown — acceptance tests
 
-Copy this note (and a note named `Target Note` containing any content) into a vault
-with the plugin installed. Phase 1: verify in Reading mode.
+Copy this note and `Target Note.md` into a vault with the plugin installed.
+Phases 1 and 1.5: verify in Reading mode.
 
 ## Test 1 — summary + heading + bullet list
 
@@ -54,7 +54,9 @@ Expected: both render independently.
 ## Test 7 — settings toggle
 
 Turn the plugin's setting off: all blocks above revert to native literal text with
-no leftovers. Turn it back on: they render again.
+no leftovers. In Test 8 below, the paragraph after the blank line and the code
+fence must become visible in their native positions. Turn the setting back on:
+they render inside the fold again, with no duplicate content below it.
 
 ## Test 8 — blank lines in body, incl. code fence (Phase 1.5)
 
@@ -97,3 +99,57 @@ NOT hidden.
 this block never closes
 
 This trailing paragraph must stay visible.
+
+## Desktop Live Preview — prototype (tests 2 and 3)
+
+1. In Live Preview, place the cursor on the heading before Test 5. Click the
+   fold's summary to open and close it. When open, the table and the embed's
+   paragraph should appear inside the fold.
+2. Click **Edit block**. The cursor moves to `<details>` and the block becomes
+   editable. Press Left to leave the opening line, then Right to re-enter. Also
+   try Left from the start of the line immediately after `</details>`. The
+   preview should return whenever the cursor and selection leave the block.
+3. Leave the block, open the fold again, and click the internal link. It should
+   open `Target Note`. Return to this note and confirm there is only one embed.
+4. In Test 8, place the cursor on the paragraph after the blank line. The raw
+   block should be visible. Move out of the block: both paragraphs and the
+   complete code fence should be back inside the preview fold.
+5. Switch to Source mode, then back to Live Preview. The plugin widget should
+   appear only in Live Preview. Turn off the plugin's setting to remove it.
+
+## Desktop Live Preview — block boundaries and editor state (stage 2)
+
+Copy the contents of this code block into a new note. Put the first `<details>`
+at the start of the note and remove any newline after the final `</details>`.
+
+```markdown
+<details>
+<summary>A</summary>
+**A content**
+</details>
+<details open>
+<summary>B</summary>
+**B content**
+</details>
+Text between B and C
+<details>
+<summary>C</summary>
+**C content**
+</details>
+```
+
+1. Put the cursor on the text between B and C. A and C start closed, and B
+   starts open. Open A and close B; each fold changes independently.
+2. Use a second cursor inside A while keeping the primary cursor outside. Only
+   A shows source. Edit the body of A and move out again: A stays open and the
+   edited content renders. Undo and redo the edit, moving the cursor out again
+   to check the preview after each action.
+3. Insert a line above A and verify that both A and B keep their states. Delete
+   A, including the newline before B: B stays closed. Delete the final
+   `</details>`: only C loses its widget, and nearby text stays visible.
+4. Open the same note in a split. B starts open in the new editor and stays
+   closed in the original editor. Toggle the plugin setting off and on and
+   check that both editors update. Disable the community plugin entirely and
+   check that both editors immediately return to Obsidian's native display.
+
+For stage 3, see [Desktop Live Preview — rendering fidelity and embeds](Live%20Preview%20Fidelity.md).
